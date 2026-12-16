@@ -416,9 +416,9 @@ $('place').onclick=()=>{
     ship:SM[ship],eta:ship==='exp'?'1–2 working days':'3–5 working days',pay:PM[document.querySelector('input[name=pm]:checked').value],t:totals(),
     items:cart.map(x=>{const p=P.find(p=>p.id===x.id);return{name:p.name,size:x.size,q:x.q,price:p.price,img:p.imgs[0]}})};
   renderDone();
-  try{window.open(waUrl(last),'_blank')}catch(e){}
   cart=[];save();promo=0;ship='std';$('form').reset();$('pc').value='';$('pmsg').textContent='';$('pinfo').style.display='none';renderCart();
   location.hash='done';
+  const wu=waUrl(last);setTimeout(()=>{location.href=wu},1500);
 };
 const WA_NUMBER='201150178891';/* رقم واتساب الاستلام بالصيغة الدولية بدون + , مثال: 201012345678 */
 function waUrl(o){
@@ -433,7 +433,7 @@ function waUrl(o){
   return 'https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(L.join('\n'));
 }
 function renderDone(){const o=last;
-  $('dnw').innerHTML=`<span class="eyebrow">Order confirmed</span><h1>Thank you, ${esc(o.name.split(' ')[0])}</h1><p class="lead">Your order <b style="color:#111;font-weight:500">${o.id}</b> is in. We will contact you on ${esc(o.phone)} to confirm shipping.</p>
+  $('dnw').innerHTML=`<span class="eyebrow">Order confirmed</span><h1>Thank you, ${esc(o.name.split(' ')[0])}</h1><p class="lead">Your order <b style="color:#111;font-weight:500">${o.id}</b> is placed. To confirm it, send it to us on WhatsApp: WhatsApp opens in a moment, then just tap Send. If it does not open, use the green button below.</p>
   <div class="dg"><div class="dbox">${o.items.map(i=>`<div class="si"><div class="sp"><img src="${i.img}" alt=""><span class="sq">${i.q}</span></div><div class="sn"><b style="font-weight:500">${esc(i.name)}</b><small>Size ${i.size}</small></div><div class="spr">${fmt(i.price*i.q)}</div></div>`).join('')}${totHtml(o.t)}</div>
   <div class="dbox"><h4>Delivery to</h4><p>${esc(o.name)}<br>${esc(o.addr)}${o.lm?'<br>Near '+esc(o.lm):''}</p><h4>Shipping</h4><p>${o.ship}<br>Estimated delivery: ${o.eta}</p><h4>Payment</h4><p>${o.pay}</p></div></div>
   <a class="btn" href="${waUrl(o)}" target="_blank" rel="noopener" style="background:#128c7e;margin:0 6px 10px">Send order on WhatsApp</a> <a class="btn" href="#home" style="margin:0 6px 10px">Continue shopping</a>`}
