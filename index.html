@@ -420,7 +420,7 @@ $('place').onclick=()=>{
   location.hash='done';
   const wu=waUrl(last);setTimeout(()=>{location.href=wu},1500);
 };
-const WA_NUMBER='201150178891';/* رقم واتساب الاستلام بالصيغة الدولية بدون + , مثال: 201012345678 */
+const WA_NUMBER='201105178891';/* رقم واتساب الاستلام بالصيغة الدولية بدون + , مثال: 201012345678 */
 function waUrl(o){
   const L=['طلب جديد من Min Studio','رقم الطلب: '+o.id,'','الاسم: '+o.name,'الموبايل: '+o.phone,'العنوان: '+o.addr];
   if(o.lm)L.push('علامة مميزة: '+o.lm);
@@ -430,6 +430,9 @@ function waUrl(o){
   if(o.t.disc)L.push('الخصم: -'+fmt(o.t.disc));
   L.push('الشحن: '+(o.t.sh?fmt(o.t.sh):'مجاني'),'الإجمالي: '+fmt(o.t.t));
   if(o.notes)L.push('','ملاحظات: '+o.notes);
+  const bs=location.href.split('#')[0],cph='20'+o.phone.replace(/^0/,''),fn=o.name.split(' ')[0];
+  const lk=a=>bs+'#r='+[a,cph,o.id,fn,fmt(o.t.t),o.eta.charAt(0)==='1'?'من يوم لـ يومين عمل':'من 3 لـ 5 أيام عمل'].map(encodeURIComponent).join('~');
+  L.push('','— للتاجر: رد سريع على العميل —','✅ تأكيد الطلب: '+lk('c'),'❌ إلغاء الطلب: '+lk('x'));
   return 'https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(L.join('\n'));
 }
 function renderDone(){const o=last;
@@ -442,6 +445,13 @@ function route(){
   ['home','checkout','done'].forEach(r=>$(r).hidden=r!==h);
   window.scrollTo(0,0);
 }
+(function(){const m=location.hash.match(/^#r=(.+)$/);if(!m)return;
+ const [a,ph,id,n,t,eta]=m[1].split('~').map(decodeURIComponent);
+ const txt=a==='c'?`أهلاً ${n} 👋\nتم تأكيد طلبك رقم ${id} من Min Studio ✅\nالإجمالي: ${t}\nموعد التوصيل المتوقع: ${eta}\nشكراً لثقتك فينا 🤍`:`أهلاً ${n}\nللأسف تم إلغاء طلبك رقم ${id} من Min Studio ❌\nلو عايز تعيد الطلب أو تستفسر عن أي حاجة ابعتلنا هنا وهنساعدك.`;
+ document.body.innerHTML='<p style="font-family:sans-serif;text-align:center;margin-top:30vh;line-height:2">Opening WhatsApp…<br>جاري فتح واتساب</p>';
+ location.replace('https://wa.me/'+ph+'?text='+encodeURIComponent(txt));
+ throw 0;
+})();
 addEventListener('hashchange',route);route();renderGrid();renderCart();hs=2;hero(1);
 </script>
 </body>
