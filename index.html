@@ -512,9 +512,10 @@ function waUrl(o){
   if(o.t.disc)L.push('الخصم: -'+fmt(o.t.disc));
   L.push('الشحن: '+(o.t.sh?fmt(o.t.sh):'مجاني'),'الإجمالي: '+fmt(o.t.t));
   if(o.notes)L.push('','ملاحظات: '+o.notes);
-  const bs=location.href.split('#')[0],cph='20'+o.phone.replace(/^0/,''),fn=o.name.split(' ')[0];
-  const lk=a=>bs+'#r='+[a,cph,o.id,fn,o.t.t.toLocaleString('en-US'),o.eta.charAt(0)==='1'?'خلال يوم أو يومين عمل':'خلال 3 إلى 5 أيام عمل'].map(encodeURIComponent).join('~');
-  L.push('','— للتاجر: رد سريع على العميل —','✅ تأكيد الطلب: '+lk('c'),'❌ إلغاء الطلب: '+lk('x'));
+  const bs=location.href.split('#')[0],cph='20'+o.phone.replace(/^0/,''),cl=x=>String(x).replace(/[~|^]/g,' ');
+  const pl=[cph,o.id.replace('MS-',''),cl(o.name),o.items.map(i=>cl(i.name)+'^'+i.size+'^'+i.q).join('|'),o.t.sub,o.t.disc||0,o.t.sh,o.t.t,cl(o.addr+(o.lm?' - بجوار '+o.lm:''))].join('~');
+  const kk=btoa(String.fromCharCode(...new TextEncoder().encode(pl))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  L.push('','━━━━━━━━━━━━','للتاجر - اضغط على اللينك للرد على العميل برسالة استلام الطلب:',bs+'#r=k.'+kk);
   return 'https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(L.join('\n'));
 }
 function renderDone(){const o=last;
@@ -575,10 +576,21 @@ $('admin').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  if(a==='del'){if(confirm('Delete this product?')){P=P.filter(x=>x!==p);renderAdmin()}return}
  const i=+b.dataset.i;if(a==='rm')p.imgs.splice(i,1);else if(a==='first')p.imgs.unshift(p.imgs.splice(i,1)[0]);renderAdmin()});
 (function(){const m=location.hash.match(/^#r=(.+)$/);if(!m)return;
- const [a,ph,id,n,t,eta]=m[1].split('~').map(decodeURIComponent);
- const txt=a==='c'?`أهلاً ${n} 👋\nطلبك رقم ${id} من Min Studio اتأكد ✅\nالإجمالي: ${t} جنيه\nهيوصلك ${eta}\nشكراً إنك اخترتنا 🤍`:`أهلاً ${n}\nللأسف طلبك رقم ${id} من Min Studio اتلغى ❌\nلو عايز تطلب تاني أو عندك أي استفسار ابعتلنا هنا وإحنا في خدمتك 🤝`;
+ let to,txt;const nf=x=>Number(String(x).replace(/,/g,'')).toLocaleString('en-US');
+ if(m[1].indexOf('k.')===0){
+  const bin=atob(m[1].slice(2).replace(/-/g,'+').replace(/_/g,'/'));
+  const [ph,id0,nm,its,sub,disc,sh,tot,ad]=new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))).split('~');
+  const id='MS-'+id0,W='https://wa.me/'+WA_NUMBER+'?text=',ref='رقم الطلب: '+id+'\nالاسم: '+nm,opt=(t,x)=>W+encodeURIComponent(t+'\n'+ref+(x?'\n'+x:''));
+  const rows=its.split('|').map(x=>{const q=x.split('^');return Number(q[2]).toFixed(1)+'x '+q[0]+' ('+q[1]+')'});
+  to=ph;
+  txt=['أهلاً بك 👋 '+nm+'!','تم استلام طلبك بنجاح، رقم '+id,'يسعدنا جداً التعامل معك! ❤️ في Min Studio','','المنتجات: 📦',...rows,'السعر: '+nf(sub),...(Number(disc)?['الخصم: -'+nf(disc)]:[]),'الشحن: '+(Number(sh)?nf(sh):'مجاني'),'إجمالي المبلغ: '+nf(tot),'','📍 بيانات الشحن:','الاسم: '+nm,'العنوان: '+ad,'','الاوردر هيوصل لحضرتك في اسرع وقت','🛑 برجاء مراجعة البيانات أعلاه وإبلاغنا فوراً في حال وجود أي تعديل.','','✅ تأكيد الطلب',opt('تأكيد الطلب ✅'),'','✏️ تعديل الطلب',opt('تعديل الطلب ✏️','التعديل المطلوب: '),'','❌ إلغاء الطلب',opt('إلغاء الطلب ❌')].join('\n');
+ }else{
+  const [a,ph,id0,n,t0,e]=m[1].split('~').map(decodeURIComponent);const id=id0.indexOf('MS-')===0?id0:'MS-'+id0,t=nf(t0),eta=({s:'خلال 3 إلى 5 أيام عمل',x:'خلال يوم أو يومين عمل'})[e]||e;
+  to=ph;
+  txt=a==='c'?`أهلاً ${n} 👋\nطلبك رقم ${id} من Min Studio اتأكد ✅\nالإجمالي: ${t} جنيه\nهيوصلك ${eta}\nشكراً إنك اخترتنا 🤍`:`أهلاً ${n}\nللأسف طلبك رقم ${id} من Min Studio اتلغى ❌\nلو عايز تطلب تاني أو عندك أي استفسار ابعتلنا هنا وإحنا في خدمتك 🤝`;
+ }
  document.body.innerHTML='<p style="font-family:sans-serif;text-align:center;margin-top:30vh;line-height:2">Opening WhatsApp…<br>جاري فتح واتساب</p>';
- location.replace('https://wa.me/'+ph+'?text='+encodeURIComponent(txt));
+ location.replace('https://wa.me/'+to+'?text='+encodeURIComponent(txt));
  throw 0;
 })();
 addEventListener('hashchange',route);route();renderGrid();renderCart();hInit();
